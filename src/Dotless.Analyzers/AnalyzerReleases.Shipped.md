@@ -8,3 +8,11 @@
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 TRI001 | Globalization | Warning | CultureSensitiveCaseAnalyzer
+
+## Release 0.2.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+TRI002 | Globalization | Warning | CultureSensitiveComparisonAnalyzer

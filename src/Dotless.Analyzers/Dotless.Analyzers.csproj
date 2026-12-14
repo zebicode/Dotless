@@ -4,7 +4,7 @@
     <!-- Analizörler netstandard2.0 hedeflemek zorunda: Visual Studio, Rider ve Unity hepsi bunu yükleyebiliyor. -->
     <TargetFramework>netstandard2.0</TargetFramework>
     <LangVersion>latest</LangVersion>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Nullable>enable</Nullable>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IsRoslynComponent>true</IsRoslynComponent>

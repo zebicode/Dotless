@@ -224,6 +224,11 @@ HasItem(<span class="s">"ITEM_SWORD"</span>);</pre>
         <p>Names and titles shown on screen; the culture is now a conscious choice.</p>
         <div class="diff"><span class="del">- name.ToUpper()</span><br><span class="add">+ name.ToUpper(CultureInfo.CurrentCulture)</span></div>
       </div>
+      <div class="card fix" style="padding:24px; grid-column: 1 / -1">
+        <h3>Comparisons, too <span style="opacity:.6;font-weight:400">· TRI002</span></h3>
+        <p><code>StartsWith</code>, <code>EndsWith</code>, <code>IndexOf</code>, <code>LastIndexOf</code> and <code>string.Compare</code> also follow the device language. On a Turkish phone <code>string.Compare("FILE", "file", true)</code> says they differ; on a Danish one <code>"aab".StartsWith("a")</code> is false.</p>
+        <div class="diff"><span class="del">- string.Compare(a, b, true)</span><br><span class="add">+ string.Compare(a, b, StringComparison.OrdinalIgnoreCase)</span></div>
+      </div>
     </div>
   </div>
 </section>

@@ -56,7 +56,7 @@ Both fixes work on `string` and `char`, and support **Fix all in document / proj
 | ID | Flags | Severity |
 |---|---|---|
 | `TRI001` | `string.ToLower()`, `string.ToUpper()`, `char.ToLower(c)`, `char.ToUpper(c)` without a culture | Warning |
-| `TRI002` *(coming in 0.2.0)* | `StartsWith`, `EndsWith`, `IndexOf`, `LastIndexOf` and `string.Compare` without a `StringComparison` | Warning |
+| `TRI002` | `StartsWith`, `EndsWith`, `IndexOf`, `LastIndexOf` and `string.Compare` without a `StringComparison` | Warning |
 
 Not flagged, because the culture is already a conscious choice:
 `ToLowerInvariant()`, `ToUpperInvariant()`, `ToLower(CultureInfo)`, `ToUpper(CultureInfo)`,
@@ -175,7 +175,7 @@ Dotless bu çağrıları uyarı olarak gösterir (`TRI001`). Rider ve Visual Stu
 tıkla düzeltir: makine metinleri için `ToLowerInvariant()`, oyuncuya gösterilen
 metinler için `ToLower(CultureInfo.CurrentCulture)`.
 
-0.2.0 ile gelecek `TRI002` kuralı, `StringComparison` belirtilmeden yapılan
+`TRI002` kuralı ise `StringComparison` belirtilmeden yapılan
 `StartsWith`, `EndsWith`, `IndexOf`, `LastIndexOf` ve `string.Compare` çağrılarını
 yakalar. Örneğin Türkçe cihazda `string.Compare("FILE", "file", true)` eşit çıkmaz.
 Düzeltme olarak `StringComparison.Ordinal` (ya da `OrdinalIgnoreCase`) önerir.
