@@ -25,7 +25,7 @@ so the same code gives different results on a Turkish phone. Item lookups, save
 keys, file names, commands and enum parsing break silently, and only for players
 whose phone is set to Turkish (or Azerbaijani).
 
-The output above is real: it comes from running the [demo](#try-it) inside Unity
+The output above is real: it comes from running this code inside Unity
 with the culture set to `tr-TR`.
 
 ## What Dotless does
@@ -61,35 +61,34 @@ More rules (culture-sensitive `Equals`, `Compare`, `StartsWith`, `IndexOf`) are 
 
 ## Install
 
-Dotless is not on NuGet yet, so for now you build it from source (requires the .NET 8 SDK):
-
-```bash
-git clone <this repository>
-cd Dotless
-dotnet build -c Release
-```
-
-This produces two files:
-
-- `src/Dotless.Analyzers/bin/Release/netstandard2.0/Dotless.Analyzers.dll`: the warnings
-- `src/Dotless.CodeFixes/bin/Release/netstandard2.0/Dotless.CodeFixes.dll`: the one-click fixes
+Download the latest version from the [**Releases page**](https://github.com/zebicode/Dotless/releases/latest).
 
 ### Unity (2020.2 or newer)
 
-1. Copy `Dotless.Analyzers.dll` into your project's `Assets` folder (for example `Assets/Analyzers/`).
+**Easiest:** download `Dotless-<version>.unitypackage` and double-click it, or use
+*Assets → Import Package → Custom Package…*, then press **Import**. That's it: the
+analyzer arrives already configured, and warnings appear in the Console the next
+time your scripts compile.
+
+<details>
+<summary>Manual setup (if you only have the DLL)</summary>
+
+1. Copy `Dotless.Analyzers.dll` into your project's `Assets` folder (for example `Assets/Plugins/Dotless/`).
 2. Select it in the Project window, and in the Inspector **untick every platform** under *Select platforms for plugin*. It is a compiler plugin, not part of your game.
 3. At the bottom of the Inspector, open the **Asset Labels** menu and add the label `RoslynAnalyzer`.
 
-Warnings now appear in the Console every time your scripts compile. An analyzer
-placed outside any `.asmdef` folder checks every script in the project; placed
-inside one, it checks that assembly only.
+</details>
+
+An analyzer placed outside any `.asmdef` folder checks every script in the
+project; placed inside one, it checks that assembly only.
 
 Unity's own compiler does not run code fixes. Open your scripts in Rider or Visual
 Studio to get the one-click fixes.
 
 ### .NET projects
 
-Reference both DLLs as analyzers in your `.csproj`:
+Download `Dotless-<version>.zip`, extract it, and reference both DLLs as analyzers
+in your `.csproj`:
 
 ```xml
 <ItemGroup>
@@ -98,13 +97,20 @@ Reference both DLLs as analyzers in your `.csproj`:
 </ItemGroup>
 ```
 
-## Try it
+## Build from source
 
-The repository's tests run every rule and every fix against real C# code:
+Requires the .NET 8 SDK.
 
 ```bash
+git clone https://github.com/zebicode/Dotless.git
+cd Dotless
+dotnet build -c Release
 dotnet test
 ```
+
+The tests run every rule and every fix against real C# code. The DLLs end up in
+`src/Dotless.Analyzers/bin/Release/netstandard2.0/` and
+`src/Dotless.CodeFixes/bin/Release/netstandard2.0/`.
 
 The analyzer is deliberately built against **Microsoft.CodeAnalysis 3.8**, the
 version Unity loads, so the same DLL works in Unity, Rider, Visual Studio and
@@ -145,4 +151,4 @@ metinler için `ToLower(CultureInfo.CurrentCulture)`.
 
 Unity'de kullanmak için `Dotless.Analyzers.dll` dosyasını `Assets` altına koyun,
 Inspector'da tüm platformların işaretini kaldırın ve dosyaya `RoslynAnalyzer`
-etiketini ekleyin. Ayrıntılar yukarıdaki [Install](#install) bölümünde.
+etiketini ekleyin. En kolayı: [Releases](https://github.com/zebicode/Dotless/releases/latest) sayfasından `.unitypackage` dosyasını indirip Unity'ye içe aktarmak; ayar gerekmez.

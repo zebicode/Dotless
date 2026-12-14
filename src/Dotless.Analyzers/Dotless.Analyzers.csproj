@@ -4,6 +4,7 @@
     <!-- Analizörler netstandard2.0 hedeflemek zorunda: Visual Studio, Rider ve Unity hepsi bunu yükleyebiliyor. -->
     <TargetFramework>netstandard2.0</TargetFramework>
     <LangVersion>latest</LangVersion>
+    <Version>0.1.0</Version>
     <Nullable>enable</Nullable>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IsRoslynComponent>true</IsRoslynComponent>
@@ -12,6 +13,12 @@
   <ItemGroup>
     <!-- Unity yalnızca Roslyn 3.8 ile derlenmiş analizörleri çalıştırır; o yüzden bilerek eski sürüm. -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="3.8.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Hangi kuralın hangi sürümde çıktığının kaydı (RS2008). -->
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
   </ItemGroup>
 
 </Project>
