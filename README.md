@@ -56,12 +56,34 @@ Both fixes work on `string` and `char`, and support **Fix all in document / proj
 | ID | Flags | Severity |
 |---|---|---|
 | `TRI001` | `string.ToLower()`, `string.ToUpper()`, `char.ToLower(c)`, `char.ToUpper(c)` without a culture | Warning |
+| `TRI002` *(coming in 0.2.0)* | `StartsWith`, `EndsWith`, `IndexOf`, `LastIndexOf` and `string.Compare` without a `StringComparison` | Warning |
 
 Not flagged, because the culture is already a conscious choice:
 `ToLowerInvariant()`, `ToUpperInvariant()`, `ToLower(CultureInfo)`, `ToUpper(CultureInfo)`,
 and your own methods that happen to be called `ToLower`.
 
-More rules (culture-sensitive `Equals`, `Compare`, `StartsWith`, `IndexOf`) are planned.
+### TRI002: comparisons that depend on the player's language
+
+These `string` methods compare using the current culture unless you pass a
+`StringComparison`. Measured in Unity 6 (Mono):
+
+| Code | English | Turkish | Danish |
+|---|---|---|---|
+| `string.Compare("FILE", "file", true)` | `0` (equal) | `-1` (**not equal**) | `0` |
+| `"aab".StartsWith("a")` | `true` | `true` | **`false`** |
+
+One click fixes it:
+
+| Fix | Before | After | Use it for |
+|---|---|---|---|
+| **Use StringComparison.Ordinal** | `s.StartsWith("/give")` | `s.StartsWith("/give", StringComparison.Ordinal)` | Keys, commands, file names |
+| | `string.Compare(a, b, true)` | `string.Compare(a, b, StringComparison.OrdinalIgnoreCase)` | |
+| **Use StringComparison.CurrentCulture** | `string.Compare(a, b)` | `string.Compare(a, b, StringComparison.CurrentCulture)` | Sorting names shown to the player; same behavior, intent now explicit |
+
+Not flagged, because they are already ordinal (culture-independent):
+`Equals`, `==`, `Contains`, `Replace`, and the `char` overloads such as `IndexOf('x')`.
+When `ignoreCase` is a variable rather than `true`/`false`, the warning has no automatic fix:
+Dotless can't tell which of `Ordinal` and `OrdinalIgnoreCase` you meant.
 
 ## Install
 
@@ -152,6 +174,11 @@ Türkçe cihazlarda, sessizce bozar.
 Dotless bu çağrıları uyarı olarak gösterir (`TRI001`). Rider ve Visual Studio'da tek
 tıkla düzeltir: makine metinleri için `ToLowerInvariant()`, oyuncuya gösterilen
 metinler için `ToLower(CultureInfo.CurrentCulture)`.
+
+0.2.0 ile gelecek `TRI002` kuralı, `StringComparison` belirtilmeden yapılan
+`StartsWith`, `EndsWith`, `IndexOf`, `LastIndexOf` ve `string.Compare` çağrılarını
+yakalar. Örneğin Türkçe cihazda `string.Compare("FILE", "file", true)` eşit çıkmaz.
+Düzeltme olarak `StringComparison.Ordinal` (ya da `OrdinalIgnoreCase`) önerir.
 
 Unity'de kullanmak için `Dotless.Analyzers.dll` dosyasını `Assets` altına koyun,
 Inspector'da tüm platformların işaretini kaldırın ve dosyaya `RoslynAnalyzer`
