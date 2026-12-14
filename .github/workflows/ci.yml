@@ -1,0 +1,43 @@
+# Runs on every push to main and every pull request:
+# builds the analyzer, runs all tests, and checks that the release files can be packaged.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      - name: Test
+        run: dotnet test -c Release --no-build --logger "console;verbosity=normal"
+
+      # Same script used for releases; if packaging breaks, we find out here first.
+      - name: Package
+        run: build/package.sh 0.0.0-ci
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotless-packages
+          path: artifacts/
+          retention-days: 7
