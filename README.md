@@ -1,0 +1,148 @@
+# Dotless
+
+**A Roslyn analyzer that catches the Turkish-I bug in C# — in Unity, Rider and Visual Studio.**
+
+> 🇹🇷 [Türkçe özet aşağıda.](#türkçe)
+
+## The bug: your sword disappears in Turkey
+
+```csharp
+var items = new Dictionary<string, int> { { "item_sword", 10 } };
+
+bool HasItem(string code) => items.ContainsKey(code.ToLower());
+
+HasItem("ITEM_SWORD");
+```
+
+| Device language | `"ITEM_SWORD".ToLower()` | `HasItem("ITEM_SWORD")` |
+|---|---|---|
+| English | `item_sword` | `true` |
+| **Turkish** | **`ıtem_sword`** (dotless ı) | **`false`** |
+
+Turkish has four letters where English has two: `i İ` and `ı I`. When you call
+`ToLower()` or `ToUpper()` without a culture, .NET uses the **device's** language,
+so the same code gives different results on a Turkish phone. Item lookups, save
+keys, file names, commands and enum parsing break silently, and only for players
+whose phone is set to Turkish (or Azerbaijani).
+
+The output above is real: it comes from running the [demo](#try-it) inside Unity
+with the culture set to `tr-TR`.
+
+## What Dotless does
+
+It warns you at compile time, wherever the bug can happen:
+
+```
+Envanter.cs(14,65): warning TRI001: 'string.ToLower()' uses the current culture;
+on a Turkish system 'i' and 'I' convert differently. Use 'ToLowerInvariant()' for
+identifiers, or pass a CultureInfo for user-facing text.
+```
+
+…and, in Rider and Visual Studio, fixes it for you with one click:
+
+| Fix | Before | After | Use it for |
+|---|---|---|---|
+| **Use ToLowerInvariant()** | `s.ToLower()` | `s.ToLowerInvariant()` | Keys, IDs, file names, commands: text for the machine |
+| **Pass CultureInfo.CurrentCulture** | `s.ToLower()` | `s.ToLower(CultureInfo.CurrentCulture)` | Text shown to the player; your intent is now explicit |
+
+Both fixes work on `string` and `char`, and support **Fix all in document / project**.
+
+## Rules
+
+| ID | Flags | Severity |
+|---|---|---|
+| `TRI001` | `string.ToLower()`, `string.ToUpper()`, `char.ToLower(c)`, `char.ToUpper(c)` without a culture | Warning |
+
+Not flagged, because the culture is already a conscious choice:
+`ToLowerInvariant()`, `ToUpperInvariant()`, `ToLower(CultureInfo)`, `ToUpper(CultureInfo)`,
+and your own methods that happen to be called `ToLower`.
+
+More rules (culture-sensitive `Equals`, `Compare`, `StartsWith`, `IndexOf`) are planned.
+
+## Install
+
+Dotless is not on NuGet yet, so for now you build it from source (requires the .NET 8 SDK):
+
+```bash
+git clone <this repository>
+cd Dotless
+dotnet build -c Release
+```
+
+This produces two files:
+
+- `src/Dotless.Analyzers/bin/Release/netstandard2.0/Dotless.Analyzers.dll`: the warnings
+- `src/Dotless.CodeFixes/bin/Release/netstandard2.0/Dotless.CodeFixes.dll`: the one-click fixes
+
+### Unity (2020.2 or newer)
+
+1. Copy `Dotless.Analyzers.dll` into your project's `Assets` folder (for example `Assets/Analyzers/`).
+2. Select it in the Project window, and in the Inspector **untick every platform** under *Select platforms for plugin*. It is a compiler plugin, not part of your game.
+3. At the bottom of the Inspector, open the **Asset Labels** menu and add the label `RoslynAnalyzer`.
+
+Warnings now appear in the Console every time your scripts compile. An analyzer
+placed outside any `.asmdef` folder checks every script in the project; placed
+inside one, it checks that assembly only.
+
+Unity's own compiler does not run code fixes. Open your scripts in Rider or Visual
+Studio to get the one-click fixes.
+
+### .NET projects
+
+Reference both DLLs as analyzers in your `.csproj`:
+
+```xml
+<ItemGroup>
+  <Analyzer Include="path/to/Dotless.Analyzers.dll" />
+  <Analyzer Include="path/to/Dotless.CodeFixes.dll" />
+</ItemGroup>
+```
+
+## Try it
+
+The repository's tests run every rule and every fix against real C# code:
+
+```bash
+dotnet test
+```
+
+The analyzer is deliberately built against **Microsoft.CodeAnalysis 3.8**, the
+version Unity loads, so the same DLL works in Unity, Rider, Visual Studio and
+`dotnet build`.
+
+## How it is built
+
+| Project | What it is |
+|---|---|
+| `src/Dotless.Analyzers` | Finds the problems. Uses Roslyn's operation API, so it knows which method a call really resolves to. |
+| `src/Dotless.CodeFixes` | Fixes them. Kept separate because it needs Roslyn's Workspaces layer, which Unity and the command-line compiler do not have. |
+| `tests/Dotless.Analyzers.Tests` | xUnit tests using `Microsoft.CodeAnalysis.Testing`: each test states the code, where the warning must appear, and what the fixed code must look like. |
+
+## Contributing
+
+Issues and pull requests are welcome, especially real-world cases of the Turkish-I
+bug that Dotless misses. Every new rule or fix should come with tests for what it
+flags and what it must leave alone.
+
+## License
+
+[MIT](LICENSE) © 2026 zebicode
+
+---
+
+## Türkçe
+
+**Dotless**, C# kodundaki "Türkçe İ" hatasını derleme sırasında yakalayan bir Roslyn analizörüdür.
+
+`"ITEM_SWORD".ToLower()` İngilizce bir cihazda `item_sword`, Türkçe bir cihazda
+`ıtem_sword` verir. Kültür belirtilmeyen büyük/küçük harf dönüşümleri bu yüzden
+sözlük aramalarını, kayıt anahtarlarını, dosya adlarını ve komutları yalnızca
+Türkçe cihazlarda, sessizce bozar.
+
+Dotless bu çağrıları uyarı olarak gösterir (`TRI001`). Rider ve Visual Studio'da tek
+tıkla düzeltir: makine metinleri için `ToLowerInvariant()`, oyuncuya gösterilen
+metinler için `ToLower(CultureInfo.CurrentCulture)`.
+
+Unity'de kullanmak için `Dotless.Analyzers.dll` dosyasını `Assets` altına koyun,
+Inspector'da tüm platformların işaretini kaldırın ve dosyaya `RoslynAnalyzer`
+etiketini ekleyin. Ayrıntılar yukarıdaki [Install](#install) bölümünde.

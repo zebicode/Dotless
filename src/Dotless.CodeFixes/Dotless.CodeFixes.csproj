@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Kod düzeltmeleri "Workspaces" katmanına ihtiyaç duyar (belge, proje, çözüm kavramları).
+         Bu katman Unity'de ve komut satırı derleyicisinde yok; o yüzden analizörden ayrı bir
+         projede duruyor. Analizör her yerde çalışır, düzeltmeler sadece editörlerde. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="3.8.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dotless.Analyzers\Dotless.Analyzers.csproj" />
+  </ItemGroup>
+
+</Project>
